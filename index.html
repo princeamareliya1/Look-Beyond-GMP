@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Look Beyond GMP: Mainboard IPOs</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <a class="brand" href="index.html">Look Beyond GMP</a>
+        <nav><a href="#ipos">IPO list</a><a href="#approved">Approved</a><a href="method.html">How we score</a></nav>
+    </header>
+    <main>
+        <h1>Smart money checks final-day data, then applies on time</h1>
+        <p class="note">Don’t wait for the last minute: apply and approve your UPI mandate well before the cut-off.</p>
+
+        <section id="ipos">
+            <h2>Mainboard IPOs</h2>
+            <div class="tabs" role="group" aria-label="Filter by status">
+                <button data-f="All" aria-pressed="true">All</button>
+                <button data-f="Open" aria-pressed="false">Open</button>
+                <button data-f="Upcoming" aria-pressed="false">Upcoming</button>
+                <button data-f="Closed" aria-pressed="false">Closed</button>
+            </div>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Issue dates</th>
+                            <th>Status</th>
+                            <th>Score</th>
+                            <th>My criteria</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+            <p class="note">Green: meets my criteria. Red: does not meet them. Grey: not scored.</p>
+        </section>
+
+        <section id="approved">
+            <h2>Approved, dates awaited</h2>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Approval date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvedRows"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>Sample data copied from a screenshot dated 22 December 2026. Verify on NSE, BSE or SEBI. Educational use
+        only, not investment advice.</footer>
+    <script src="js/dot.js"></script>
+    <script src="js/list.js"></script>
+</body>
+
+</html>

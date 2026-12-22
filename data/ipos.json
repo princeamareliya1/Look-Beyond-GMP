@@ -1,0 +1,14 @@
+{
+  "Sample Company": {
+    "points": {
+      "qib": 22,
+      "valuation": 14,
+      "financials": 15,
+      "anchor": 8,
+      "governance": 7,
+      "market": 6
+    },
+    "total": 72,
+    "red_flag": "Weak operating cash flow"
+  }
+}
