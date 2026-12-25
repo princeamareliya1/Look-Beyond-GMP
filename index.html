@@ -4,26 +4,77 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Look Beyond GMP: Mainboard IPOs</title>
+    <title>Look Beyond GMP — Mainboard IPO Research</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
     <header>
-        <a class="brand" href="index.html">Look Beyond GMP</a>
-        <nav><a href="#ipos">IPO list</a><a href="#approved">Approved</a><a href="method.html">How we score</a></nav>
+        <a class="brand" href="index.html">
+            <img class="logo" src="assets/logo.svg" alt="" width="28" height="28">
+            <span>Look Beyond<span class="brand-dot">GMP</span></span>
+        </a>
+        <nav>
+            <a href="#hero">Overview</a>
+            <a href="#ipos">IPO Board</a>
+            <a href="#past">Past IPOs</a>
+            <a href="#approved">Approved</a>
+            <a class="nav-cta" href="method.html">How We Score</a>
+        </nav>
     </header>
+
     <main>
-        <h1>Smart money checks final-day data, then applies on time</h1>
-        <p class="note">Don’t wait for the last minute: apply and approve your UPI mandate well before the cut-off.</p>
+        <div class="hero" id="hero">
+            <h1>Look Beyond <span class="muted-word">GMP</span></h1>
+            <div class="eyebrow">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                POST-GMP RESEARCH &bull; INDIAN MAINBOARD IPO
+            </div>
+            <p class="hero-tag">Smart Money Checks Final-Day Data, Then Applies On Time</p>
+            <div class="code-chip" aria-label="Strategy principle">
+                <span class="kw"> Strategy = </span><span class="str">"QIB + Valuation + Cash Flow"</span><span class="kw"> (No GMP used)</span>
+            </div>
+            <div class="hero-meta-row">
+                <span class="meta-pill">Updated: <strong id="last-updated">26 Dec 2026</strong></span>
+                <span class="meta-pill">Source: <strong>NSE / BSE / RHP</strong></span>
+                <span class="meta-pill"><span class="pulse-dot" aria-hidden="true"></span> IST: <strong id="live-clock">--:--</strong></span>
+            </div>
+        </div>
+
+        <div class="stats" aria-label="IPO summary">
+            <div class="stat-card emerald">
+                <div class="stat-label">LIVE</div>
+                <div class="stat-value" id="stat-open">–</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Upcoming</div>
+                <div class="stat-value" id="stat-upcoming">–</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Closed</div>
+                <div class="stat-value" id="stat-closed">–</div>
+            </div>
+        </div>
 
         <section id="ipos">
-            <h2>Mainboard IPOs</h2>
-            <div class="tabs" role="group" aria-label="Filter by status">
-                <button data-f="All" aria-pressed="true">All</button>
-                <button data-f="Open" aria-pressed="false">Open</button>
-                <button data-f="Upcoming" aria-pressed="false">Upcoming</button>
-                <button data-f="Closed" aria-pressed="false">Closed</button>
+            <h2>Mainboard <span class="muted-word">IPOs</span></h2>
+            <div class="toolbar">
+                <div class="tabs" role="group" aria-label="Filter by status">
+                    <button data-f="All" aria-pressed="true">All</button>
+                    <button data-f="Open" aria-pressed="false">Open</button>
+                    <button data-f="Upcoming" aria-pressed="false">Upcoming</button>
+                    <button data-f="Closed" aria-pressed="false">Closed</button>
+                </div>
+                <div class="controls">
+                    <input id="search" type="search" placeholder="Search company…" aria-label="Search company">
+                    <select id="sort" aria-label="Sort IPOs">
+                        <option value="date-desc">Date (newest first)</option>
+                        <option value="date-asc">Date (oldest first)</option>
+                        <option value="score-desc">Score (high to low)</option>
+                        <option value="name-asc">Company (A–Z)</option>
+                    </select>
+                </div>
             </div>
             <div class="scroll">
                 <table>
@@ -32,18 +83,43 @@
                             <th>Company</th>
                             <th>Issue dates</th>
                             <th>Status</th>
-                            <th>Score</th>
+                            <th class="num">Score</th>
                             <th>My criteria</th>
+                            <th class="num">Listing gain</th>
                         </tr>
                     </thead>
                     <tbody id="rows"></tbody>
                 </table>
             </div>
-            <p class="note">Green: meets my criteria. Red: does not meet them. Grey: not scored.</p>
+            <div class="legend" aria-label="Criteria legend">
+                <span class="legend-item"><span class="dot green" aria-hidden="true"></span> Meets criteria (70+, no red flag)</span>
+                <span class="legend-item"><span class="dot red" aria-hidden="true"></span> Caution (&lt;70 or red flag)</span>
+                <span class="legend-item"><span class="dot grey" aria-hidden="true"></span> Not scored</span>
+            </div>
+        </section>
+
+        <section id="past">
+            <div class="section-eyebrow">TRACK RECORD</div>
+            <h2>Score vs. <span class="muted-word">Listing Gain</span></h2>
+            <p class="section-sub">Compare pre-IPO scores against actual listing-day performance to test and refine weights over time.</p>
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th class="num">Score</th>
+                            <th class="num">Issue price (₹)</th>
+                            <th class="num">Listing price (₹)</th>
+                            <th class="num">Listing gain</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pastRows"></tbody>
+                </table>
+            </div>
         </section>
 
         <section id="approved">
-            <h2>Approved, dates awaited</h2>
+            <h2>Approved, <span class="muted-word">Dates Awaited</span></h2>
             <div class="scroll">
                 <table>
                     <thead>
@@ -56,9 +132,15 @@
                 </table>
             </div>
         </section>
+
+        <div class="end-marker">[ End of Record ]</div>
     </main>
-    <footer>Sample data copied from a screenshot dated 22 December 2026. Verify on NSE, BSE or SEBI. Educational use
-        only, not investment advice.</footer>
+
+    <footer>
+        <span>Sample data copied from a screenshot dated 22 December 2026. Verify on NSE, BSE or SEBI. Educational use only, not investment advice.</span>
+        <span class="footer-pill"><span class="pulse-dot" aria-hidden="true"></span> India &bull; <span id="footer-clock">--:--</span> IST</span>
+    </footer>
+
     <script src="js/dot.js"></script>
     <script src="js/list.js"></script>
 </body>

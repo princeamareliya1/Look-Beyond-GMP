@@ -17,33 +17,164 @@ const ipos = [
     ["Sillverton Industries", "2026-12-16", "2026-12-18"]
 ];
 const approved = [
-    ["Maharashtra Oil Extractions", "18 Dec"], ["T.C.Terrytex", "10 Dec"],
-    ["Assetgro Fintech (StockGro)", "07 Dec"], ["Tablespace Technologies", "07 Dec"],
-    ["Gemini Edibles & Fats India", "02 Dec"], ["Madhur Iron & Steel (India)", "02 Dec"]
+    ["Maharashtra Oil Extractions", "18 Dec"],
+    ["T.C.Terrytex", "10 Dec"],
+    ["Assetgro Fintech (StockGro)", "07 Dec"],
+    ["Tablespace Technologies", "07 Dec"],
+    ["Gemini Edibles & Fats India", "02 Dec"],
+    ["Madhur Iron & Steel (India)", "02 Dec"]
 ];
 
 // Today's date in India, as YYYY-MM-DD
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const status = (o, c) => today < o ? "Upcoming" : today > c ? "Closed" : "Open";
-const show = d => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const show = d => {
+    const dt = new Date(d);
+    return isNaN(dt) ? d : dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+};
 
-function render(filter) {
-    document.getElementById("rows").innerHTML = ipos
-        .filter(([, o, c]) => filter === "All" || status(o, c) === filter)
-        .map(([name, o, c]) => {
-            const s = status(o, c);
-            return `<tr class="${s === "Open" ? "open" : ""}"><td>${name}</td><td>${show(o)} to ${show(c)}</td><td>${s}</td><td><a href="ipo.html?name=${encodeURIComponent(name)}">${scores[name]?.total ?? "Not scored"}</a></td><td>${dot(scores[name])}</td></tr>`;
-        }).join("") || '<tr><td colspan="5">No IPOs here right now. Choose “All”.</td></tr>';
+function makeGainCell(tr, gainText) {
+    const td = tr.insertCell();
+    td.className = "num";
+    const text = gainText && gainText !== "–" ? gainText : "–";
+    td.textContent = text;
+    const val = parseFloat(text);
+    if (Number.isFinite(val)) {
+        td.classList.add(val >= 0 ? "gain-pos" : "gain-neg");
+    }
+}
+
+function updateStats() {
+    let open = 0, upcoming = 0, closed = 0, scored = 0;
+    ipos.forEach(([name, o, c]) => {
+        const s = status(o, c);
+        if (s === "Open") open++;
+        else if (s === "Upcoming") upcoming++;
+        else closed++;
+        if (scores[name]?.total != null) scored++;
+    });
+    document.getElementById("stat-open").textContent = open;
+    document.getElementById("stat-upcoming").textContent = upcoming;
+    document.getElementById("stat-scored").textContent = scored;
+    document.getElementById("stat-closed").textContent = closed;
+}
+
+function renderPast() {
+    const pastBody = document.getElementById("pastRows");
+    pastBody.textContent = "";
+    const entries = Object.entries(scores).filter(([, x]) => {
+        const g = x.calc?.["Listing gain"];
+        return (g && g !== "–") || (x.inputs?.listing && x.inputs?.listing !== "");
+    });
+
+    if (!entries.length) {
+        const tr = pastBody.insertRow();
+        const td = tr.insertCell();
+        td.colSpan = 5;
+        td.className = "note";
+        td.textContent = "No listed IPOs recorded yet. Add a listing price in admin.html after listing day to track score accuracy.";
+        return;
+    }
+
+    entries.forEach(([name, x]) => {
+        const tr = pastBody.insertRow();
+        tr.insertCell().textContent = name;
+
+        const scoreCell = tr.insertCell();
+        scoreCell.className = "num";
+        const link = document.createElement("a");
+        link.href = `ipo.html?name=${encodeURIComponent(name)}`;
+        link.textContent = x.total ?? "Not scored";
+        scoreCell.append(link);
+
+        const priceCell = tr.insertCell();
+        priceCell.className = "num";
+        priceCell.textContent = x.inputs?.price || "–";
+
+        const listCell = tr.insertCell();
+        listCell.className = "num";
+        listCell.textContent = x.inputs?.listing || "–";
+
+        makeGainCell(tr, x.calc?.["Listing gain"]);
+    });
+}
+
+function render() {
+    const filter = document.querySelector('button[data-f][aria-pressed="true"]').dataset.f;
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    const sortBy = document.getElementById("sort").value;
+
+    const filtered = ipos
+        .filter(([name, o, c]) => (filter === "All" || status(o, c) === filter) && name.toLowerCase().includes(query))
+        .sort((a, b) => {
+            if (sortBy === "date-asc") return a[1].localeCompare(b[1]);
+            if (sortBy === "name-asc") return a[0].localeCompare(b[0]);
+            if (sortBy === "score-desc") {
+                const sa = scores[a[0]]?.total ?? -1;
+                const sb = scores[b[0]]?.total ?? -1;
+                return sb - sa || b[1].localeCompare(a[1]);
+            }
+            return b[1].localeCompare(a[1]);
+        });
+
+    const tbody = document.getElementById("rows");
+    tbody.textContent = "";
+
+    if (!filtered.length) {
+        const tr = tbody.insertRow();
+        const td = tr.insertCell();
+        td.colSpan = 6;
+        td.className = "note";
+        td.textContent = "No matching IPOs right now. Try “All” or clear the search.";
+        return;
+    }
+
+    filtered.forEach(([name, o, c]) => {
+        const s = status(o, c);
+        const tr = tbody.insertRow();
+        if (s === "Open") tr.className = "open";
+
+        tr.insertCell().textContent = name;
+        tr.insertCell().textContent = `${show(o)} to ${show(c)}`;
+
+        const statusCell = tr.insertCell();
+        const badge = document.createElement("span");
+        badge.className = `badge ${s.toLowerCase()}`;
+        badge.textContent = s;
+        statusCell.append(badge);
+
+        const scoreCell = tr.insertCell();
+        scoreCell.className = "num";
+        const link = document.createElement("a");
+        link.href = `ipo.html?name=${encodeURIComponent(name)}`;
+        link.textContent = scores[name]?.total ?? "Not scored";
+        scoreCell.append(link);
+
+        tr.insertCell().append(createDot(scores[name]));
+        makeGainCell(tr, scores[name]?.calc?.["Listing gain"]);
+    });
 }
 
 document.querySelectorAll("button[data-f]").forEach(b => b.onclick = () => {
     document.querySelectorAll("button[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b));
-    render(b.dataset.f);
+    render();
 });
-document.getElementById("approvedRows").innerHTML =
-    approved.map(([n, d]) => `<tr><td>${n}</td><td>${d}</td></tr>`).join("");
-fetch("data/ipos.json")
-    .then(r => r.json())
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("sort").addEventListener("change", render);
+
+const approvedBody = document.getElementById("approvedRows");
+approved.forEach(([n, d]) => {
+    const tr = approvedBody.insertRow();
+    tr.insertCell().textContent = n;
+    tr.insertCell().textContent = d;
+});
+
+fetch("data/ipos.json", { cache: "no-store" })
+    .then(r => {
+        if (!r.ok) throw new Error("Failed to load data/ipos.json");
+        return r.json();
+    })
     .then(d => {
         scores = d;
         for (const [n, x] of Object.entries(d)) {
@@ -54,4 +185,37 @@ fetch("data/ipos.json")
         }
     })
     .catch(() => { })
-    .finally(() => render(document.querySelector('[aria-pressed="true"]').dataset.f));
+    .finally(() => {
+        updateStats();
+        render();
+        renderPast();
+    });
+
+// Live IST clock in hero and footer
+function updateClock() {
+    const t = new Date().toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+    const h = document.getElementById("live-clock");
+    const f = document.getElementById("footer-clock");
+    if (h) h.textContent = t;
+    if (f) f.textContent = t;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Scroll rail active marker
+const railLinks = [...document.querySelectorAll(".scroll-rail a")];
+if (railLinks.length) {
+    const sections = railLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    window.addEventListener("scroll", () => {
+        let current = sections[0]?.id;
+        sections.forEach(sec => {
+            if (window.scrollY >= sec.offsetTop - 220) current = sec.id;
+        });
+        railLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
+    }, { passive: true });
+}
