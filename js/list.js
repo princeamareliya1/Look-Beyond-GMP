@@ -1,7 +1,6 @@
 // Mainboard IPOs only: [company, open date, close date]
 let scores = {};
 const ipos = [
-    ["Sample Company", "2026-12-22", "2026-12-24"],
     ["Oswal Cables", "2026-12-28", "2026-12-30"],
     ["Shriram Food Industry", "2026-12-28", "2026-12-30"],
     ["Transline Technologies", "2026-12-28", "2026-12-30"],
@@ -53,9 +52,11 @@ function updateStats() {
         else closed++;
         if (scores[name]?.total != null) scored++;
     });
-    document.getElementById("stat-upcoming").textContent = upcoming;
-    document.getElementById("stat-scored").textContent = scored;
-    document.getElementById("stat-closed").textContent = closed;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set("stat-open", open);
+    set("stat-upcoming", upcoming);
+    set("stat-scored", scored);
+    set("stat-closed", closed);
 }
 
 function renderPast() {
@@ -169,18 +170,35 @@ approved.forEach(([n, d]) => {
     tr.insertCell().textContent = d;
 });
 
-fetch("data/ipos.json", { cache: "no-store" })
-    .then(r => {
-        if (!r.ok) throw new Error("Failed to load data/ipos.json");
-        return r.json();
-    })
+loadAllIpos()
     .then(d => {
         scores = d;
+        if (isSupabaseEnabled()) {
+            // In live Supabase mode, the database is the single source of truth (so deletes appear immediately).
+            ipos.length = 0;
+        }
         for (const [n, x] of Object.entries(d)) {
             if (!x.inputs?.open || !x.inputs?.close) continue;
             const i = ipos.findIndex(r => r[0] === n);
             const row = [n, x.inputs.open, x.inputs.close];
             if (i < 0) ipos.push(row); else ipos[i] = row;
+        }
+        const latestUpdate = Object.values(d)
+            .map(x => x.updated_at)
+            .filter(Boolean)
+            .sort()
+            .pop();
+        if (latestUpdate) {
+            const el = document.getElementById("last-updated");
+            const dt = new Date(latestUpdate);
+            if (el && !isNaN(dt)) {
+                el.textContent = dt.toLocaleDateString("en-IN", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Asia/Kolkata"
+                });
+            }
         }
     })
     .catch(() => { })
@@ -206,15 +224,14 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 30000);
 
-// Scroll rail active marker
-const railLinks = [...document.querySelectorAll(".scroll-rail a")];
-if (railLinks.length) {
-    const sections = railLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-    window.addEventListener("scroll", () => {
-        let current = sections[0]?.id;
-        sections.forEach(sec => {
-            if (window.scrollY >= sec.offsetTop - 220) current = sec.id;
-        });
-        railLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
-    }, { passive: true });
+// Public visitor counter (total only)
+const visitorEl = document.getElementById("total-visitors");
+if (visitorEl && typeof trackAndFetchTotalVisits === "function") {
+    trackAndFetchTotalVisits()
+        .then(total => {
+            if (total != null && Number.isFinite(Number(total))) {
+                visitorEl.textContent = Number(total).toLocaleString("en-IN");
+            }
+        })
+        .catch(() => { });
 }

@@ -5,13 +5,6 @@ function hasRedFlag(ipo) {
     return !IGNORED_FLAGS.has(flag.toLowerCase());
 }
 
-function dot(ipo) {
-    const [color, text] = !ipo || ipo.total == null ? ["grey", "Not scored"]
-        : hasRedFlag(ipo) || ipo.total < 70 ? ["red", "Does not meet my criteria"]
-        : ["green", "Meets my criteria"];
-    return `<span class="dot ${color}" role="img" aria-label="${text}" title="${text}"></span>`;
-}
-
 function createDot(ipo) {
     const [color, text] = !ipo || ipo.total == null ? ["grey", "Not scored"]
         : hasRedFlag(ipo) || ipo.total < 70 ? ["red", "Does not meet my criteria"]

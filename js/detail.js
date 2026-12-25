@@ -49,11 +49,7 @@ function addTable(title, rows, headerRow = null) {
     document.querySelector("main").append(section);
 }
 
-fetch("data/ipos.json", { cache: "no-store" })
-    .then(r => {
-        if (!r.ok) throw new Error("Failed to load data/ipos.json");
-        return r.json();
-    })
+loadAllIpos()
     .then(data => {
         const ipo = data[name];
         if (!ipo) {

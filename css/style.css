@@ -37,6 +37,10 @@
     box-sizing: border-box
 }
 
+[hidden] {
+    display: none !important
+}
+
 html {
     scroll-behavior: smooth
 }
@@ -130,6 +134,25 @@ nav {
     border-color: #fff
 }
 
+.admin-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--muted) !important;
+    background: rgba(255, 255, 255, 0.03);
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease
+}
+
+.admin-icon:hover {
+    color: #fff !important;
+    border-color: var(--emerald);
+    background: var(--emerald-soft)
+}
+
 .brand {
     display: inline-flex;
     align-items: center;
@@ -150,55 +173,6 @@ nav {
     height: 28px;
     flex-shrink: 0;
     border-radius: 7px
-}
-
-/* Left Fixed Scroll Timeline Rail (desktop) */
-.scroll-rail {
-    position: fixed;
-    left: 22px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding-left: 14px;
-    border-left: 1px solid var(--line)
-}
-
-.scroll-rail a {
-    position: relative;
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--faint);
-    text-decoration: none;
-    transition: color 0.18s ease;
-    white-space: nowrap
-}
-
-.scroll-rail a::before {
-    content: "";
-    position: absolute;
-    left: -17.5px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--faint);
-    transition: background-color 0.18s ease, box-shadow 0.18s ease
-}
-
-.scroll-rail a:hover,
-.scroll-rail a.active {
-    color: #fff
-}
-
-.scroll-rail a.active::before {
-    background: var(--emerald);
-    box-shadow: 0 0 10px var(--emerald)
 }
 
 /* Layout */
@@ -286,58 +260,6 @@ main {
 .code-chip .kw { color: var(--emerald) }
 .code-chip .str { color: #d4d4d8 }
 .code-chip .cmt { color: var(--faint) }
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 20px
-}
-
-.btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #fff;
-    color: #000;
-    font-family: var(--font-mono);
-    font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 11px 22px;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-    transition: background-color 0.18s ease, transform 0.18s ease
-}
-
-.btn-primary:hover {
-    background: #e4e4e7;
-    transform: translateY(-1px)
-}
-
-.btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: transparent;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: .8rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 10px 20px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    transition: color 0.18s ease, border-color 0.18s ease
-}
-
-.btn-ghost:hover {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.45)
-}
 
 .hero-meta-row {
     display: flex;
@@ -812,6 +734,57 @@ input[readonly] {
     color: var(--muted)
 }
 
+/* Minimal Admin Sign-In Card */
+.auth-card {
+    max-width: 420px;
+    margin: 12vh auto 0;
+    padding: 28px 26px
+}
+
+.auth-card label {
+    display: block
+}
+
+.btn-solid {
+    background: #fff;
+    border-color: #fff;
+    color: #000;
+    font-weight: 600;
+    padding: 9px 20px
+}
+
+.btn-solid:hover:not(:disabled) {
+    background: #e4e4e7;
+    border-color: #e4e4e7;
+    color: #000
+}
+
+/* Visitor Analytics (Admin Only) */
+.visitor-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line-soft)
+}
+
+.vbar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden
+}
+
+.vbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--emerald);
+    transition: width 0.25s ease
+}
+
 /* End Record Divider */
 .end-marker {
     text-align: center;
@@ -852,12 +825,6 @@ footer {
 }
 
 /* Responsive */
-@media (max-width: 1320px) {
-    .scroll-rail {
-        display: none
-    }
-}
-
 @media (max-width: 640px) {
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr))
