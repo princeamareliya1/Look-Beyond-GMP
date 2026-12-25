@@ -8,8 +8,7 @@ function table(title, rows) {
     section.querySelector("h2").textContent = title;
     rows.forEach(cells => {
         const tr = section.querySelector("table").insertRow();
-        table("Score by factor", Object.entries(ipo.points || {})
-            .map(([k, v]) => [k === "qib" ? "QIB" : k[0].toUpperCase() + k.slice(1), v]));
+        cells.forEach(c => tr.insertCell().textContent = c === "" || c == null ? "–" : c);
     });
     document.querySelector("main").append(section);
 }
@@ -27,6 +26,7 @@ fetch("data/ipos.json", { cache: "no-store" })
         ...[["QIB", "q"], ["NII", "n"], ["Retail", "r"], ["Total", "t"]]
             .map(([label, k]) => [label, x[k + 1], x[k + 2], x[k + 3]])]);
         table("Calculations", Object.entries(ipo.calc || {}));
-        table("Score by factor", Object.entries(ipo.points || {}));
+        table("Score by factor", Object.entries(ipo.points || {})
+            .map(([k, v]) => [k === "qib" ? "QIB" : k[0].toUpperCase() + k.slice(1), v]));
     })
     .catch(() => summary.textContent = "Could not load the details.");
