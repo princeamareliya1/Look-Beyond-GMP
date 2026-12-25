@@ -53,7 +53,6 @@ function updateStats() {
         else closed++;
         if (scores[name]?.total != null) scored++;
     });
-    document.getElementById("stat-open").textContent = open;
     document.getElementById("stat-upcoming").textContent = upcoming;
     document.getElementById("stat-scored").textContent = scored;
     document.getElementById("stat-closed").textContent = closed;

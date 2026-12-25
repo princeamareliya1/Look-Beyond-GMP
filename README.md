@@ -29,7 +29,7 @@ Then open `http://localhost:8000/index.html` (or `admin.html` locally to edit da
 index.html        Public IPO list, KPIs, Past IPOs & approved IPOs
 ipo.html          Public IPO detail page
 method.html       Scoring methodology (100 points)
-css/style.css     Light-only Editorial Navy & Gold theme
+css/style.css     Dark Cyber-Editorial theme
 js/dot.js         Shared criteria dot helper
 js/list.js        IPO table, filters, search, sort & Past IPOs logic
 js/detail.js      Detail page renderer
